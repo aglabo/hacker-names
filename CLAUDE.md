@@ -77,8 +77,8 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ```bash
 pnpm install
-pnpm build   # builds every package into <package>/dist
-pnpm test    # unit, functional, integration, e2e
+pnpm build # builds every package into <package>/dist
+pnpm test  # unit, functional, integration, e2e
 pnpm lint && pnpm lint:types && pnpm lint:filenames
 ```
 
@@ -87,8 +87,8 @@ Each package also works standalone from its own directory.
 
 ```bash
 cd packages/@aglabo/core
-pnpm build       # this package only (build workspace deps first for cli e2e)
-pnpm test        # unit, functional, integration, e2e
+pnpm build # this package only (build workspace deps first for cli e2e)
+pnpm test  # unit, functional, integration, e2e
 pnpm lint && pnpm lint:types
 ```
 
