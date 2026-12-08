@@ -10,3 +10,16 @@ allowBuilds:
 # Applies tree-wide, including vite's esbuild. Remove once tsup ships esbuild >= 0.28.1.
 overrides:
   esbuild: ^0.28.2
+
+permissions:
+  tsdown:
+    skills: true
+
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills

@@ -1,5 +1,5 @@
 # src: .gitignore
-# @(#) : main ignore settings: template
+# @(#) : git ignore basic settings
 #
 # Copyright (c) 2026- atsushifx <https://github.com/atsushifx>
 #
@@ -8,16 +8,21 @@
 
 ## ------------------------------------------------------------
 ##   default: ignore all files
+# ignore all
 *
 
 ## ---------------------------------------------------------------
-##   General
+##   General settings, docuements
 
 ## Basic Documents
 # Allow README, LICENSE, CONTRIBUTING
 !**/README*
 !**/LICENSE*
 !**/CONTRIBUTING*
+
+# Allow version up documents
+!**/CHANGELOG*
+!**/Release-Note*
 
 # Allow .github directories
 !.github/
@@ -26,24 +31,26 @@
 # Allow editorconfig
 !**/.editorconfig
 
-# Allow settings
-!**/settings.json
-
-
 ## Root configs
+# allow on ext
+!*.json
+!*.jsonc
+!*.yaml
+!*.yml
+!*rc
+
+# allow pnpm packages
 !**/package.json
 !**/pnpm-lock.yaml
-!**/renovate.json
-!**/lefthook.yml
-!**/dprint.jsonc
+
+# allow shell settings
 !**/.shellspec
-!**/.mcp.json
+
+## Allow Programming Language settings
 !/tsconfig.json
 !/vitest.config.ts
-!**/CHANGELOG.*
-!**/Release-Note.*
 
-## Project directories
+## Project general directories, configs, scripts
 # config files
 !configs/
 !configs/**
@@ -59,15 +66,18 @@
 !/base/
 !/base/**
 
-# runners & scripts
+## Scripts
+# runners (for pnpm scripts)
 !/runners
 !/runners/**
 !/runners/**/*.sh
+!/runners/**/*.ts
+
+# scripts (develop environment, ...)
 !/scripts
 !/scripts/**
 !/scripts/**/*.sh
 !/scripts/**/*.ts
-
 
 # Documents
 !/docs/
@@ -77,31 +87,33 @@
 
 
 ## AI Agents
-# General
+# AI Agents general
 !**/AGENT.md
-
-# claude code
 !**/CLAUDE*.md
 
 # allowlist details: .claude/.gitignore
 !.claude/
-!.claude/agents/
-!.claude/agents/**
-!.claude/rules/
-!.claude/rules/**
-!.claude/commands/
-!.claude/commands/**
+!.claude/**/
+!.claude/**/*.md
 
 ##  Editor
 #   VSCode
 !.vscode/
+!.vscode/**/
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 !.vscode/*.code-snippets
+
+# cspell settings, dictionaries
 !.vscode/cspell*
-!.vscode/cspell*/**
+!.vscode/cspell*/**/*.dic
+
+# Allow settings
+!**/settings.json
+**/*.local.*
+
 
 ## ----------------------------------------------------------------
 ##   Project Specific
@@ -110,20 +122,22 @@
 !src/
 !src/**/
 !src/**/*.ts
+
+# shared configs (types, constatns, ...)
 !shared/
 !shared/**
 !shared/**/*.ts
 
-## ---------------------------------------------------------------
-##  Project specific
-
-# workspace packages (tests live in packages/@aglabo/*/src/**/__tests__/{unit,functional,integration,e2e})
+# workspace packages
 !/packages/
 !/packages/**
 
-# source (tests live in src/**/__tests__/{unit,functional,integration,e2e})
-!/src/
-!/src/**
+## ---------------------------------------------------------------
+##   Allow ignore
+
+# allow all gitignore
+!**/.gitignore
+!**/*ignore
 
 ## ---------------------------------------------------------------
 ##  Re-exclude: secrets and generated files
@@ -186,12 +200,3 @@ thumbs.db
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
-
-
-
-## ---------------------------------------------------------------
-##   Allow ignore
-
-# allow all gitignore
-!**/.gitignore
-!**/*ignore

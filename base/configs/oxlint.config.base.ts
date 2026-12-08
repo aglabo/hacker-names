@@ -21,6 +21,11 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
+  // oxlint 1.97 enables this rule, but oxlint-tsgolint 7.0.2009 does not implement it yet
+  // ("unknown rule" error). Remove once a tsgolint release supports it.
+  rules: {
+    'typescript/no-unsafe-class-instance-assignment': 'off',
+  },
   // build output, dependencies, caches and scratch files
   ignorePatterns: ['dist', 'node_modules', '.cache', 'temp'],
 });

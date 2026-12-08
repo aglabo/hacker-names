@@ -77,8 +77,8 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ```bash
 pnpm install
-pnpm build   # builds every package into <package>/dist
-pnpm test    # unit, functional, integration, e2e
+pnpm build # builds every package into <package>/dist
+pnpm test  # unit, functional, integration, e2e
 pnpm lint && pnpm lint:types && pnpm lint:filenames
 ```
 
@@ -87,8 +87,8 @@ Each package also works standalone from its own directory.
 
 ```bash
 cd packages/@aglabo/core
-pnpm build       # this package only (build workspace deps first for cli e2e)
-pnpm test        # unit, functional, integration, e2e
+pnpm build # this package only (build workspace deps first for cli e2e)
+pnpm test  # unit, functional, integration, e2e
 pnpm lint && pnpm lint:types
 ```
 
@@ -119,7 +119,7 @@ Dependency order: types → dictionary → dict → core → cli.
 - Every package `tsconfig.json` extends `base/configs/tsconfig.base.json`.
   This covers `packages/@aglabo/*` and `shared/packages/*`.
 - `package.json` `scripts` cannot `extends`, so they are copied from the base.
-  Packages use `base/configs/base-scripts.json`; the root uses `base-root-scripts.json`.
+  Packages use `base/configs/base-scripts.json`; the root's scripts are maintained by hand.
   Run `pnpm sync:configs` in a package or the root, or `pnpm sync:configs:all` for every package.
   The target and kind are inferred from where pnpm was invoked; add `--dry-run` to preview.
   Local-only scripts are kept.
