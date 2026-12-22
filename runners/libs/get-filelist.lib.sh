@@ -159,8 +159,8 @@ _print_prefixed() {
 
 #
 # @description Normalize the spelling of a positive argument, so it compares equal to rg's output.
-#   Backslash separators become '/'; repeated '/' and '.' segments are collapsed;
-#   the working directory itself ('./') becomes '.'.
+#   Backslash separators become '/'; repeated '/' and '.' segments, including a trailing '/.',
+#   are collapsed; the working directory itself ('./') becomes '.', and the root ('/.') stays '/'.
 # @arg $1 string File path, directory or glob
 # @stdout The normalized argument
 # @exitcode 0 always
@@ -172,6 +172,10 @@ _normalize_positive() {
   done
   while [[ $__path == */./* ]]; do
     __path="${__path//\/.\///}"
+  done
+  while [[ $__path == */. ]]; do
+    __path="${__path%/.}"
+    __path="${__path:-/}"
   done
   __path="${__path#./}"
   [[ -n $1 ]] && __path="${__path:-.}"
