@@ -110,11 +110,6 @@
 !.vscode/cspell*
 !.vscode/cspell*/**/*.dic
 
-# Allow settings
-!**/settings.json
-**/*.local.*
-
-
 ## ----------------------------------------------------------------
 ##   Project Specific
 
@@ -133,7 +128,12 @@
 !/packages/**
 
 ## ---------------------------------------------------------------
-##   Allow ignore
+##   Allow settings/ignore
+
+
+# Allow settings
+!**/settings.json
+**/*.local.*
 
 # allow all gitignore
 !**/.gitignore

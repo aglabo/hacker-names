@@ -14,6 +14,10 @@ set -euo pipefail
 # shellcheck source=runners/libs/init-vars.lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../libs/init-vars.lib.sh"
 
+# load argument parser library
+# shellcheck source=runners/libs/args.lib.sh
+. "${_AGLA_LIB_DIR}/args.lib.sh"
+
 SHELLSPEC="${SHELLSPEC:-${PROJECT_ROOT}/.tools/shellspec/shellspec}"
 
 # Valid test type identifiers
@@ -25,7 +29,7 @@ readonly DEFAULT_TEST_TYPE='all'
 # Directory name that roots every spec tree (runners/__tests__/unit/... etc.)
 readonly TESTS_DIR='__tests__'
 
-# Arguments left over after parse_options() consumed the flags it owns.
+# Arguments left over after _parse_args() consumed the flags it owns.
 # Both of these are outputs: a function that sets SKIP_INTEGRATION_TESTS cannot
 # return its result on stdout, because reading stdout would put it in a subshell
 # and the flag assignment would be lost when that subshell exits.
@@ -40,15 +44,19 @@ UNMATCHED_SPEC_GLOBS=()
 # Argument resolve_spec_files() rejected (set when it returns 2)
 UNKNOWN_SPEC_ARG=''
 
-# Test mode: set SKIP_INTEGRATION_TESTS=1 by default (development mode)
-# Override with INTEGRATION_TEST=1 env var or --integration flag to run real-machine tests
+# Test mode: SKIP_INTEGRATION_TESTS=1 by default (development mode).
+# INTEGRATION_TEST=1 (exactly 1), the --integration flag and the `system` type
+# run the real-machine tests. INTEGRATION_TEST=1 wins over an exported
+# SKIP_INTEGRATION_TESTS: exec_in_wsl always sends one, so the WSL side cannot
+# tell it from the default.
 SKIP_INTEGRATION_TESTS="${SKIP_INTEGRATION_TESTS:-1}"
+[[ ${INTEGRATION_TEST:-} == 1 ]] && SKIP_INTEGRATION_TESTS=0
 
 # Search root for spec file discovery (override in tests to point at a temp dir)
 SPEC_SEARCH_ROOT="${SPEC_SEARCH_ROOT:-${PROJECT_ROOT}}"
 
 # shellcheck source=runners/libs/get-filelist.lib.sh
-. "${SCRIPT_ROOT}/../libs/get-filelist.lib.sh"
+. "${_AGLA_LIB_DIR}/get-filelist.lib.sh"
 
 #
 # @description Check if argument is a valid test type
@@ -89,22 +97,29 @@ is_spec_glob() {
 #   Matches with a path element exactly equal to node_modules are always excluded.
 # @arg $1 string Glob path pattern (e.g. runners/libs/__tests__/unit/*.spec.sh)
 # @stdout List of matching spec file paths; nothing when no file matches
-# @exitcode 0 always
+# @stderr Error when the search root cannot be entered
+# @exitcode 0 on success, including when no file matches
+# @exitcode 2 when the search root cannot be entered
 #
 expand_spec_glob() {
   local pattern="$1"
   local norm_pattern
-  norm_pattern=$(normalize_path "$pattern")
+  norm_pattern=$(to_slash_path "$pattern")
 
   local -a matches
-  # Use compgen -G for glob expansion (handles no-match gracefully)
-  mapfile -t matches < <(
-    cd "$SPEC_SEARCH_ROOT" && compgen -G "$norm_pattern" 2> /dev/null || true
-  )
+  local found
+  # Use compgen -G for glob expansion (handles no-match gracefully).
+  # Command substitution, not process substitution, so a failed cd is not lost
+  found=$(
+    cd "$SPEC_SEARCH_ROOT" || exit 2
+    compgen -G "$norm_pattern" 2> /dev/null || true
+  ) || return 2
+  mapfile -t matches <<< "$found"
+  _drop_empty_mapfile matches
 
   local f path
   for f in ${matches[@]+"${matches[@]}"}; do
-    path=$(normalize_path "$f")
+    path=$(to_slash_path "$f")
     # Slashes on both ends let the first and last elements match as whole elements
     [[ "/${path}/" == */node_modules/* ]] && continue
     printf '%s\n' "$path"
@@ -139,17 +154,23 @@ get_spec_files() {
 # @arg $@ Command line arguments
 # @sideeffect Sets PARSED_ARGS to the remaining arguments (without --integration)
 # @sideeffect Sets SKIP_INTEGRATION_TESTS=0 if --integration found
+# @stderr Parse error message
+# @exitcode 0 Parsed, 1 Parse error
 #
-parse_options() {
-  PARSED_ARGS=()
-  local arg
-  for arg in "$@"; do
-    if [[ $arg == "--integration" ]]; then
-      SKIP_INTEGRATION_TESTS=0
-    else
-      PARSED_ARGS+=("$arg")
-    fi
-  done
+_parse_args() {
+  args_init
+  args_passthrough
+  args_flag INTEGRATION --integration
+  if ! parse_args "$@"; then
+    echo "Error: ${ARGS_ERROR}" >&2
+    return 1
+  fi
+
+  PARSED_ARGS=("${ARGS_REST[@]+"${ARGS_REST[@]}"}")
+  # shellcheck disable=SC2153
+  if [[ ${OPTIONS[INTEGRATION]} == true ]]; then
+    SKIP_INTEGRATION_TESTS=0
+  fi
 }
 
 #
@@ -167,6 +188,7 @@ parse_options() {
 # @exitcode 0 on success (RESOLVED_SPEC_FILES may be empty)
 # @exitcode 1 no arguments given
 # @exitcode 2 an argument is neither a test type, a spec file nor a glob
+# @exitcode 3 spec discovery failed (the cause is already on stderr)
 #
 resolve_spec_files() {
   RESOLVED_SPEC_FILES=()
@@ -185,7 +207,10 @@ resolve_spec_files() {
   local test_type="$1"
   shift
   [[ $test_type == "system" ]] && SKIP_INTEGRATION_TESTS=0
-  mapfile -t RESOLVED_SPEC_FILES < <(get_spec_files "$test_type" "$@")
+  # Capture first: mapfile < <(...) would succeed even when discovery fails
+  local found
+  found=$(get_spec_files "$test_type" "$@") || return 3
+  mapfile -t RESOLVED_SPEC_FILES <<< "$found"
   _drop_empty_mapfile RESOLVED_SPEC_FILES
   return 0
 }
@@ -197,14 +222,17 @@ resolve_spec_files() {
 # @sideeffect Appends globs that matched nothing to UNMATCHED_SPEC_GLOBS
 # @sideeffect Sets UNKNOWN_SPEC_ARG to the rejected argument (exit code 2)
 # @exitcode 0 on success, 2 on an argument that is neither a spec file nor a glob
+# @exitcode 3 when glob expansion fails
 #
 _resolve_spec_paths() {
   local arg
   local -a matches
+  local found
   for arg in "$@"; do
     # A glob also ends in .spec.sh, so test for it before the plain spec file
     if is_spec_glob "$arg"; then
-      mapfile -t matches < <(expand_spec_glob "$arg")
+      found=$(expand_spec_glob "$arg") || return 3
+      mapfile -t matches <<< "$found"
       _drop_empty_mapfile matches
       if [[ ${#matches[@]} -eq 0 ]]; then
         UNMATCHED_SPEC_GLOBS+=("$arg")
@@ -237,14 +265,14 @@ _drop_empty_mapfile() {
 #
 # @description Run ShellSpec with normalized path arguments
 # @arg $@ Spec file paths followed by ShellSpec options (options pass through
-#         normalize_path unchanged unless they contain backslashes)
+#         to_slash_path unchanged unless they contain backslashes)
 # @exitcode Exit code from ShellSpec
 #
 run_shellspec() {
   local -a normalized_args=()
   local arg
   for arg in "$@"; do
-    normalized_args+=("$(normalize_path "$arg")")
+    normalized_args+=("$(to_slash_path "$arg")")
   done
 
   # Run ShellSpec from project root using subshell
@@ -256,7 +284,7 @@ run_shellspec() {
 # @description Main entry point for running ShellSpec tests
 # @arg $@ Command line arguments (test type, paths and options)
 # @stderr Errors for invalid arguments; warnings when no spec file is found
-# @exitcode 1 on an invalid argument
+# @exitcode 1 on an invalid argument or when spec discovery fails
 # @exitcode Exit code from ShellSpec otherwise (0 when no spec file is found)
 #
 # @example
@@ -268,9 +296,9 @@ run_shellspec() {
 #   main test.spec.sh --repair        # Run with ShellSpec options
 #
 main() {
-  # Called in this shell, not through a pipe or $(): parse_options() reports its
+  # Called in this shell, not through a pipe or $(): _parse_args() reports its
   # result in PARSED_ARGS precisely so that SKIP_INTEGRATION_TESTS survives
-  parse_options "$@"
+  _parse_args "$@" || exit 1
 
   # Targets come first, so everything from the first option onward is a
   # ShellSpec option (its values must not be mistaken for targets)
@@ -296,6 +324,10 @@ main() {
     0) ;;
     1)
       printf 'Error: No arguments given.\n' >&2
+      exit 1
+      ;;
+    3)
+      printf 'Error: Spec file discovery failed.\n' >&2
       exit 1
       ;;
     *)
