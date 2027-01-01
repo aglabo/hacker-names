@@ -32,11 +32,11 @@ json: false
 # actor: ""
 actor: "atsushifx"
 sync:
-    remote: "git+https://github.com/aglabo/hacker-names.git"
+  remote: "git+https://github.com/aglabo/hacker-names.git"
 repos:
-    primary: "."
-    # No additional repos: cross-machine sharing goes through sync.remote
-    # (bd dolt push / pull), not machine-local paths.
+  primary: "."
+  # No additional repos: cross-machine sharing goes through sync.remote
+  # (bd dolt push / pull), not machine-local paths.
 
 # Export events (audit trail) to .beads/events.jsonl on each flush/sync
 # When enabled, new events are appended incrementally using a high-water mark.
