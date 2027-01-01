@@ -30,6 +30,24 @@ We hope your ideas will help make this project even better.
 git clone https://github.com/<Owner/Repository>.git
 ```
 
+`scripts/libs` is a symlink to `runners/libs`, so both directories use the same libraries.
+The checkout needs symlink support.
+Without it, the scripts fail with `scripts/libs/args.lib.sh: Not a directory`.
+
+On Windows, enable Developer Mode and clone with:
+
+```bash
+git clone -c core.symlinks=true https://github.com/<Owner/Repository>.git
+```
+
+To repair an existing checkout:
+
+```bash
+git config core.symlinks true
+rm scripts/libs
+git checkout -- scripts/libs
+```
+
 ### Testing
 
 When you make changes, please test:

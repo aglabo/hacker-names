@@ -75,6 +75,7 @@
 
 # scripts (develop environment, ...)
 !/scripts
+!/scripts/libs
 !/scripts/**
 !/scripts/**/*.sh
 !/scripts/**/*.ts
@@ -175,6 +176,8 @@ thumbs.db
 
 #   API keys / credentials
 **/*.key
+**/*_key
+**/*-key
 **/*.pem
 **/*.p12
 **/*.pfx
@@ -192,11 +195,14 @@ thumbs.db
 **/.pnpm-store/
 
 # Beads / Dolt files (added by bd init)
-!beads/
-!beads/**/SKILL.md
+!.beads/
+!.beads/**/
+!.beads/*.yaml
+!.beads/issues.jsonl
+.beads/*.json
 
+# Secrets, local databases and lock files: ignored anywhere in the repository
 .dolt/
 *.db
 .beads-credential-key
-.beads/proxieddb/
 *.gate.lock*

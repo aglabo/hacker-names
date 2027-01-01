@@ -19,25 +19,12 @@ set -euo pipefail
 # shellcheck source=runners/libs/utils.lib.sh
 . "${_AGLA_LIB_DIR}/utils.lib.sh"
 
-# load argument parser library
-# shellcheck source=runners/libs/args.lib.sh
-. "${_AGLA_LIB_DIR}/args.lib.sh"
-
 # load lint argument resolution (resolve_lint_filelist)
 # shellcheck source=runners/libs/get-filelist.lib.sh
 . "${_AGLA_LIB_DIR}/get-filelist.lib.sh"
 
 # markdownlint-cli2 options whose value is the next argument (see `markdownlint --help`)
 readonly MARKDOWNLINT_VALUE_OPTIONS='--config --configPointer'
-
-# @description Parse arguments: every argument is passed through
-# @arg $@ Command line arguments
-# @set ARGS_REST All arguments, unmodified
-_parse_args() {
-  args_init
-  args_passthrough
-  parse_args "$@"
-}
 
 # @description Resolve the arguments into LINT_OPTIONS and LINT_FILES.
 #              `--format` reads stdin, so it is resolved as if '-' were given: no file is added
@@ -68,7 +55,7 @@ _native_path() {
 # @description Run markdownlint with the checked-in config,
 #              or with the global config when the checked-in one is absent
 # @arg $@ string Options, files, directories, globs and '!' exclusions.
-#   Every invocation is resolved by resolve_lint_filelist (see its shdoc), so markdownlint-cli2
+#   Every invocation is resolved by resolve_lint_filelist (see its doc comment), so markdownlint-cli2
 #   receives --no-globs, the options and a list of files, never a directory, a glob or a '!' argument.
 #   cli2 reads its arguments as globs, so each file is passed as a literal path (':' prefix);
 #   an absolute path is converted to its native form first.
@@ -84,16 +71,10 @@ _native_path() {
 # @exitcode 1 Lint error, a rejected config path, or no file resolved from the arguments
 # @exitcode 78 No config file
 main() {
-  _parse_args "$@"
   local configFile
-  # shellcheck disable=SC2016 # ${NAME} is expanded by resolve_configs
-  configFile="$(resolve_configs strict \
-    configs/.markdownlint-cli2.yaml \
-    .markdownlint-cli2.yaml \
-    '${XDG_CONFIG_HOME}/global-configs/.markdownlint-cli2.yaml' \
-    '${HOME}/.config/global-configs/.markdownlint-cli2.yaml')" || report_config_error $? .markdownlint-cli2.yaml || return
+  configFile="$(resolve_runner_config .markdownlint-cli2.yaml)" || return
 
-  _resolve_args ${ARGS_REST[@]+"${ARGS_REST[@]}"} || return 1
+  _resolve_args "$@" || return 1
   local file
   local -a args=(--no-globs ${LINT_OPTIONS[@]+"${LINT_OPTIONS[@]}"})
   for file in "${LINT_FILES[@]}"; do
