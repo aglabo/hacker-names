@@ -7,8 +7,8 @@ workflows:
     '.github/workflows/ci-scan-secrets.yml': []
     '.github/workflows/ci-typescript-qa.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
-        - 'pnpm/action-setup@v6.1.1'
+        - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
+        - 'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115'
     '.github/workflows/ci-workflows-qa.yml': []
 dependencies:
     'actions/checkout@v7.0.1':
@@ -16,12 +16,12 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-node@v7.2.0':
+    'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce':
         ref: 'v7.2.0'
         commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
-    'pnpm/action-setup@v6.1.1':
+    'pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115':
         ref: 'v6.1.1'
         commit: 'sha1-73e46992e05b19abd31f2f3c20e0e7370d762115'
         owner_id: 21320719
