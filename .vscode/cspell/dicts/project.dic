@@ -1,7 +1,9 @@
 # this files is words list for check spell on cSpell
 Adleman
+arbitre
 Bjarne
 Codd
+CONV
 convolutional
 CTAN
 Diffie
@@ -11,6 +13,7 @@ Feigenbaum
 Gottfried
 Hoare
 Holowaychuk
+kcov
 Kernighan
 lecun
 Liskov
@@ -23,11 +26,13 @@ Negroponte
 Neumann
 newpx
 newtx
+PATHCONV
 Reddy
 Ritchie
 Rossum
 Stonebraker
 Stroustrup
+textconv
 tridgell
 tsrs
 Ullman
