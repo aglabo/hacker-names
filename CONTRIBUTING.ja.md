@@ -32,6 +32,24 @@
 git clone https://github.com/<Owner/Repository>.git
 ```
 
+`scripts/libs` は `runners/libs` への symlink で、両ディレクトリは同じライブラリを使います。
+そのため、checkout には symlink のサポートが必要です。
+サポートがないと、スクリプトは `scripts/libs/args.lib.sh: Not a directory` で失敗します。
+
+Windows では、開発者モードを有効にして、次のコマンドで clone します。
+
+```bash
+git clone -c core.symlinks=true https://github.com/<Owner/Repository>.git
+```
+
+既存の checkout は、次のコマンドで修復します。
+
+```bash
+git config core.symlinks true
+rm scripts/libs
+git checkout -- scripts/libs
+```
+
 ### テスト
 
 変更を加えた際は、以下のコマンドでテストを実行し、既存の機能が影響を受けていないことを確認してください。
