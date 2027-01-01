@@ -63,6 +63,8 @@ set -euo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 readonly REPO_ROOT
 
+# libs/ is a symlink to ../runners/libs/ so that both trees use the same libraries.
+# The checkout needs symlink support (git config core.symlinks true).
 _AGLA_LIB_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/libs"
 # shellcheck source=libs/args.lib.sh disable=SC1091
 . "${_AGLA_LIB_DIR}/args.lib.sh"
